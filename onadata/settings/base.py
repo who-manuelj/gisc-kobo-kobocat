@@ -212,6 +212,7 @@ INSTALLED_APPS = [
     'django_celery_beat',
     'django_extensions',
     'onadata.apps.form_disclaimer.FormDisclaimerAppConfig',
+    'onadata.apps.emailservice.EmailServiceConfig',
 ]
 
 USE_THOUSAND_SEPARATOR = True
@@ -831,3 +832,14 @@ if sentry_dsn:
         traces_sample_rate=env.float('SENTRY_TRACES_SAMPLE_RATE', 0.01),
         send_default_pii=True
     )
+
+
+################################
+# emailservice settings         #
+################################
+# Per-form, rule-driven submission email notifications
+EMAILSERVICE_ENABLED = env.bool("EMAILSERVICE_ENABLED", default=False)
+EMAILSERVICE_FROM_ADDRESS = env.str(
+    "EMAILSERVICE_FROM_ADDRESS",
+    default=env.str("DEFAULT_FROM_EMAIL", default="noreply@example.org"),
+)
