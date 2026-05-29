@@ -373,6 +373,11 @@ class ParsedInstance(models.Model):
         success = self.update_mongo(asynchronous)
         if success and created:
             call_service(self)
+        # emailservice: per-form email rules fire for both new submissions and edits.
+        # Lazy import to avoid circular dependency at module load.
+        if success:
+            from onadata.apps.emailservice.dispatch import handle as email_handle
+            email_handle(instance=self.instance, is_edit=not created)
         return success
 
     def add_note(self, note):
