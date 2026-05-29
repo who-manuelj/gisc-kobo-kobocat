@@ -1,8 +1,12 @@
 import base64
+import logging
 import re
 from dataclasses import asdict
 
 from onadata.apps.emailservice.types import EmailSpec
+from onadata.apps.logger.xform_instance_parser import XFormInstanceParser
+
+logger = logging.getLogger(__name__)
 
 
 class SpecValidationError(ValueError):
@@ -41,3 +45,19 @@ def _serialize_spec(spec: EmailSpec) -> dict:
         for a in d["attachments"]
     ]
     return d
+
+
+def _fetch_previous_json(instance):
+    """Return the parsed JSON dict of the most recent InstanceHistory row, or None."""
+    prior = instance.submission_history.order_by("-id").first()
+    if prior is None:
+        return None
+    try:
+        parser = XFormInstanceParser(prior.xml, instance.xform.data_dictionary())
+        return parser.get_flat_dict_with_attributes()
+    except Exception:
+        logger.warning(
+            "Could not parse prior InstanceHistory XML for instance %s",
+            instance.pk, exc_info=True,
+        )
+        return None
